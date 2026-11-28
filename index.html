@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Digi Detox — Digital Detox Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <!-- Chart.js from cdnjs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- App Shell -->
+  <div class="canvas-wrapper">
+    <!-- Notion / Sonny Boy Header Window Bar -->
+    <header class="notion-window-bar">
+      <div class="window-controls">
+        <span class="dot dot-red"></span>
+        <span class="dot dot-yellow"></span>
+        <span class="dot dot-green"></span>
+      </div>
+      <div class="window-title-group">
+        <span class="notion-badge">N</span>
+        <span class="app-name">Digi Detox</span>
+        <span class="slash">/</span>
+        <span class="page-title" id="pageTitleBreadcrumb">the compass</span>
+        <span class="handwritten-accent desktop-only">Let's get lost! ↗</span>
+      </div>
+      <div class="window-actions">
+        <button id="loadDemoBtn" class="btn-ghost-sm" title="Load 14 days of realistic sample data">
+          <span class="btn-icon">⚡</span>
+          <span class="btn-text">Demo Data</span>
+        </button>
+        <button id="resetDataBtn" class="btn-ghost-sm text-muted" title="Reset all tracker data">
+          <span class="btn-icon">↺</span>
+          <span class="btn-text">Reset</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Top Navigation Tabs (Responsive) -->
+    <nav class="top-nav" aria-label="Main Navigation">
+      <div class="nav-scroll-container">
+        <button class="nav-tab active" data-view="today">
+          <span class="nav-icon">🧭</span>
+          <span class="nav-label">Today</span>
+        </button>
+        <button class="nav-tab" data-view="goals">
+          <span class="nav-icon">🎯</span>
+          <span class="nav-label">Goals</span>
+        </button>
+        <button class="nav-tab" data-view="detox">
+          <span class="nav-icon">☁️</span>
+          <span class="nav-label">Detox</span>
+        </button>
+        <button class="nav-tab" data-view="progress">
+          <span class="nav-icon">📈</span>
+          <span class="nav-label">Progress</span>
+        </button>
+        <button class="nav-tab" data-view="coach">
+          <span class="nav-icon">✒️</span>
+          <span class="nav-label">Coach</span>
+        </button>
+        <button class="nav-tab" data-view="checklist">
+          <span class="nav-icon">✓</span>
+          <span class="nav-label">Checklist</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="main-content">
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: TODAY -->
+      <!-- ========================================================= -->
+      <section id="view-today" class="view-panel active">
+        <!-- Hero Header -->
+        <div class="hero-block">
+          <div class="hero-meta">
+            <span class="section-tag">:: 01 / Today's Drift</span>
+            <span class="hero-date" id="currentDateDisplay">Today</span>
+          </div>
+          <h1 class="hero-heading">Unrestricted Simplicity.</h1>
+          <p class="hero-subtext">Strip away the digital noise. Let your mind breathe like the open sky.</p>
+        </div>
+
+        <!-- Progress Ring & Daily Summary Card -->
+        <div class="notion-card today-hero-card">
+          <div class="ring-container">
+            <svg class="progress-ring" viewBox="0 0 160 160">
+              <circle class="ring-bg" cx="80" cy="80" r="68"></circle>
+              <circle class="ring-fill" id="todayProgressRing" cx="80" cy="80" r="68"></circle>
+            </svg>
+            <div class="ring-content">
+              <span class="ring-total" id="todayTotalTime">0h 00m</span>
+              <span class="ring-limit" id="todayLimitDisplay">of 4h 00m limit</span>
+              <span class="ring-percent" id="todayPercentDisplay">0%</span>
+            </div>
+          </div>
+
+          <div class="today-status-info">
+            <div class="status-banner" id="todayStatusBanner">
+              <span class="status-icon" id="todayStatusIcon">✨</span>
+              <div class="status-text-group">
+                <strong id="todayStatusTitle">Under your limit</strong>
+                <p id="todayStatusMessage">You have 4h 00m of mindful allowance remaining today.</p>
+              </div>
+            </div>
+
+            <!-- Quick Stats Row -->
+            <div class="quick-stats-row">
+              <div class="stat-pill">
+                <span class="stat-label">Daily Limit</span>
+                <span class="stat-val" id="todayTotalLimitVal">4h 00m</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-label">Difference</span>
+                <span class="stat-val" id="todayDiffVal">-4h 00m</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-label">Detox Today</span>
+                <span class="stat-val" id="todayDetoxTime">0 min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Logging Grid -->
+        <div class="section-divider">
+          <span class="section-tag">:: Categories / Log Screen Time</span>
+        </div>
+
+        <div class="category-grid" id="categoryLoggingContainer">
+          <!-- Social Card -->
+          <div class="notion-card cat-card" data-cat="social">
+            <div class="cat-header">
+              <div class="cat-title-wrap">
+                <span class="cat-icon-badge badge-blue">📱</span>
+                <div>
+                  <h3 class="cat-title">Social</h3>
+                  <span class="cat-limit-sub" id="catLimitSub-social">Limit: 60m</span>
+                </div>
+              </div>
+              <div class="cat-current-wrap">
+                <span class="cat-current-val" id="catVal-social">0m</span>
+              </div>
+            </div>
+            <div class="cat-bar-track">
+              <div class="cat-bar-fill bar-blue" id="catBar-social" style="width: 0%;"></div>
+            </div>
+            <div class="cat-actions">
+              <div class="quick-btns">
+                <button class="btn-quick" onclick="addMinutes('social', 15)">+15m</button>
+                <button class="btn-quick" onclick="addMinutes('social', 30)">+30m</button>
+                <button class="btn-quick" onclick="addMinutes('social', 60)">+1h</button>
+              </div>
+              <div class="custom-input-group">
+                <input type="number" min="0" max="1440" step="5" class="input-minute" id="catInput-social" placeholder="mins">
+                <button class="btn-set" onclick="setMinutes('social')">Set</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Entertainment Card -->
+          <div class="notion-card cat-card" data-cat="entertainment">
+            <div class="cat-header">
+              <div class="cat-title-wrap">
+                <span class="cat-icon-badge badge-yellow">🎬</span>
+                <div>
+                  <h3 class="cat-title">Entertainment</h3>
+                  <span class="cat-limit-sub" id="catLimitSub-entertainment">Limit: 90m</span>
+                </div>
+              </div>
+              <div class="cat-current-wrap">
+                <span class="cat-current-val" id="catVal-entertainment">0m</span>
+              </div>
+            </div>
+            <div class="cat-bar-track">
+              <div class="cat-bar-fill bar-yellow" id="catBar-entertainment" style="width: 0%;"></div>
+            </div>
+            <div class="cat-actions">
+              <div class="quick-btns">
+                <button class="btn-quick" onclick="addMinutes('entertainment', 15)">+15m</button>
+                <button class="btn-quick" onclick="addMinutes('entertainment', 30)">+30m</button>
+                <button class="btn-quick" onclick="addMinutes('entertainment', 60)">+1h</button>
+              </div>
+              <div class="custom-input-group">
+                <input type="number" min="0" max="1440" step="5" class="input-minute" id="catInput-entertainment" placeholder="mins">
+                <button class="btn-set" onclick="setMinutes('entertainment')">Set</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Study Card -->
+          <div class="notion-card cat-card" data-cat="study">
+            <div class="cat-header">
+              <div class="cat-title-wrap">
+                <span class="cat-icon-badge badge-green">📚</span>
+                <div>
+                  <h3 class="cat-title">Study</h3>
+                  <span class="cat-limit-sub" id="catLimitSub-study">Limit: 120m</span>
+                </div>
+              </div>
+              <div class="cat-current-wrap">
+                <span class="cat-current-val" id="catVal-study">0m</span>
+              </div>
+            </div>
+            <div class="cat-bar-track">
+              <div class="cat-bar-fill bar-green" id="catBar-study" style="width: 0%;"></div>
+            </div>
+            <div class="cat-actions">
+              <div class="quick-btns">
+                <button class="btn-quick" onclick="addMinutes('study', 15)">+15m</button>
+                <button class="btn-quick" onclick="addMinutes('study', 30)">+30m</button>
+                <button class="btn-quick" onclick="addMinutes('study', 60)">+1h</button>
+              </div>
+              <div class="custom-input-group">
+                <input type="number" min="0" max="1440" step="5" class="input-minute" id="catInput-study" placeholder="mins">
+                <button class="btn-set" onclick="setMinutes('study')">Set</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Other Card -->
+          <div class="notion-card cat-card" data-cat="other">
+            <div class="cat-header">
+              <div class="cat-title-wrap">
+                <span class="cat-icon-badge badge-gray">📦</span>
+                <div>
+                  <h3 class="cat-title">Other</h3>
+                  <span class="cat-limit-sub" id="catLimitSub-other">Limit: 60m</span>
+                </div>
+              </div>
+              <div class="cat-current-wrap">
+                <span class="cat-current-val" id="catVal-other">0m</span>
+              </div>
+            </div>
+            <div class="cat-bar-track">
+              <div class="cat-bar-fill bar-gray" id="catBar-other" style="width: 0%;"></div>
+            </div>
+            <div class="cat-actions">
+              <div class="quick-btns">
+                <button class="btn-quick" onclick="addMinutes('other', 15)">+15m</button>
+                <button class="btn-quick" onclick="addMinutes('other', 30)">+30m</button>
+                <button class="btn-quick" onclick="addMinutes('other', 60)">+1h</button>
+              </div>
+              <div class="custom-input-group">
+                <input type="number" min="0" max="1440" step="5" class="input-minute" id="catInput-other" placeholder="mins">
+                <button class="btn-set" onclick="setMinutes('other')">Set</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sonny Boy Aesthetic Quote Card -->
+        <div class="notion-callout sonny-callout">
+          <span class="callout-icon">🪑</span>
+          <div class="callout-content">
+            <span class="callout-title">The Sonny Boy Rule</span>
+            <p>Every minute off screen is a second spent back in your own reality. Give yourself permission to do nothing.</p>
+          </div>
+          <span class="handwritten-corner">Make it feel alive ✨</span>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: GOALS -->
+      <!-- ========================================================= -->
+      <section id="view-goals" class="view-panel">
+        <div class="hero-block">
+          <div class="hero-meta">
+            <span class="section-tag">:: 02 / The Blueprint</span>
+            <span class="hero-date">Limits &amp; Sanctuaries</span>
+          </div>
+          <h1 class="hero-heading">Define Your Boundaries.</h1>
+          <p class="hero-subtext">Set realistic limits. Let gradual weekly reductions guide your detox without burnout.</p>
+        </div>
+
+        <!-- Weekly Reduction Card -->
+        <div class="notion-card reduction-card">
+          <div class="card-inner-header">
+            <span class="badge-tag">Automatic Progression</span>
+            <h3>Weekly Reduction Percentage</h3>
+            <p class="card-desc">Limits decrease automatically every 7 days from your baseline to ease you into detox.</p>
+          </div>
+
+          <div class="reduction-slider-wrap">
+            <div class="reduction-slider-header">
+              <span>Weekly Reduction Rate</span>
+              <strong id="reductionPercentLabel" class="reduction-rate-badge">10% / week</strong>
+            </div>
+            <input type="range" id="reductionSlider" min="0" max="25" step="1" value="10" class="notion-range">
+            <div class="slider-ticks">
+              <span>0% (Fixed)</span>
+              <span>10% (Gentle)</span>
+              <span>20% (Aggressive)</span>
+              <span>25% (Max)</span>
+            </div>
+          </div>
+
+          <div class="reduction-status-box" id="reductionStatusBox">
+            <span class="reduction-info-icon">ℹ️</span>
+            <div class="reduction-info-text">
+              <strong id="reductionWeekText">Current: Week 1 of Detox Plan</strong>
+              <span id="reductionEffectiveText">Effective multiplier: 100% of base limits.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Daily Limits -->
+        <div class="section-divider">
+          <span class="section-tag">:: Daily Category Base Limits (Minutes)</span>
+        </div>
+
+        <div class="notion-card">
+          <form id="goalsForm" onsubmit="event.preventDefault(); saveGoals();">
+            <div class="goal-input-row">
+              <div class="goal-label-col">
+                <span class="cat-indicator indicator-blue"></span>
+                <strong>Social Media</strong>
+                <span class="goal-hint">Instagram, TikTok, X, Reddit</span>
+              </div>
+              <div class="goal-input-col">
+                <input type="number" id="goalLimit-social" min="10" max="720" step="5" class="goal-number-input" value="60">
+                <span class="unit">min/day</span>
+              </div>
+            </div>
+
+            <div class="goal-input-row">
+              <div class="goal-label-col">
+                <span class="cat-indicator indicator-yellow"></span>
+                <strong>Entertainment</strong>
+                <span class="goal-hint">YouTube, Netflix, Twitch, Games</span>
+              </div>
+              <div class="goal-input-col">
+                <input type="number" id="goalLimit-entertainment" min="10" max="720" step="5" class="goal-number-input" value="90">
+                <span class="unit">min/day</span>
+              </div>
+            </div>
+
+            <div class="goal-input-row">
+              <div class="goal-label-col">
+                <span class="cat-indicator indicator-green"></span>
+                <strong>Study &amp; Learning</strong>
+                <span class="goal-hint">Reading, research, courses</span>
+              </div>
+              <div class="goal-input-col">
+                <input type="number" id="goalLimit-study" min="10" max="720" step="5" class="goal-number-input" value="120">
+                <span class="unit">min/day</span>
+              </div>
+            </div>
+
+            <div class="goal-input-row">
+              <div class="goal-label-col">
+                <span class="cat-indicator indicator-gray"></span>
+                <strong>Other Screen Time</strong>
+                <span class="goal-hint">Browsing, messaging, shopping</span>
+              </div>
+              <div class="goal-input-col">
+                <input type="number" id="goalLimit-other" min="10" max="720" step="5" class="goal-number-input" value="60">
+                <span class="unit">min/day</span>
+              </div>
+            </div>
+
+            <div class="goal-total-bar">
+              <span>Total Daily Baseline Limit:</span>
+              <strong id="totalDailyBaseLimitDisplay">330 min (5h 30m)</strong>
+            </div>
+
+            <button type="submit" class="btn-primary-notion">
+              <span>Save Goals</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Detox Windows Section -->
+        <div class="section-divider">
+          <span class="section-tag">:: Detox Windows (Protected Phone-Free Times)</span>
+        </div>
+
+        <div class="notion-card detox-windows-card">
+          <div class="window-item">
+            <div class="window-info">
+              <div class="window-icon-title">
+                <span class="window-icon">🌅</span>
+                <div>
+                  <strong>First hour after waking</strong>
+                  <p class="window-sub">Protect your morning clarity before dopamine hijacking.</p>
+                </div>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="windowWake" onchange="toggleDetoxWindow('wake')">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="window-item">
+            <div class="window-info">
+              <div class="window-icon-title">
+                <span class="window-icon">🍽️</span>
+                <div>
+                  <strong>Meals (Breakfast, Lunch, Dinner)</strong>
+                  <p class="window-sub">Taste your food, talk to people, or rest in silence.</p>
+                </div>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="windowMeals" onchange="toggleDetoxWindow('meals')">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="window-item">
+            <div class="window-info">
+              <div class="window-icon-title">
+                <span class="window-icon">🌙</span>
+                <div>
+                  <strong>1 hour before bed</strong>
+                  <p class="window-sub">Lower cortisol &amp; blue light for deep, restful REM sleep.</p>
+                </div>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="windowBed" onchange="toggleDetoxWindow('bed')">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: DETOX -->
+      <!-- ========================================================= -->
+      <section id="view-detox" class="view-panel">
+        <div class="hero-block">
+          <div class="hero-meta">
+            <span class="section-tag">:: 03 / Active Drift</span>
+            <span class="hero-date">Mindful Absence</span>
+          </div>
+          <h1 class="hero-heading">Step Into The Sky.</h1>
+          <p class="hero-subtext">Set your phone face down. Choose a duration and enter our calm, distraction-free sanctuary.</p>
+        </div>
+
+        <!-- Detox Timer Station Card -->
+        <div class="notion-card timer-station-card">
+          <!-- Preset Selector -->
+          <div class="timer-presets" id="timerPresetGroup">
+            <button class="preset-btn active" data-mins="15">15 min</button>
+            <button class="preset-btn" data-mins="30">30 min</button>
+            <button class="preset-btn" data-mins="60">60 min</button>
+            <button class="preset-btn" data-mins="custom">Custom</button>
+          </div>
+
+          <!-- Custom Minutes Input Row (hidden unless custom selected) -->
+          <div class="custom-timer-row" id="customTimerRow" style="display: none;">
+            <span>Custom minutes:</span>
+            <input type="number" id="customTimerInput" min="1" max="180" value="45" class="input-minute">
+            <button class="btn-set" id="applyCustomTimerBtn">Apply</button>
+          </div>
+
+          <!-- Countdown Display -->
+          <div class="timer-display-wrap">
+            <div class="timer-numbers" id="timerNumbersDisplay">15:00</div>
+            <span class="timer-session-label" id="timerSessionLabel">Ready to begin</span>
+          </div>
+
+          <!-- Timer Action Controls -->
+          <div class="timer-actions">
+            <button id="startTimerBtn" class="btn-timer-primary">
+              <span class="btn-icon">▶</span> Start Detox
+            </button>
+            <button id="pauseTimerBtn" class="btn-timer-secondary" style="display: none;">
+              <span class="btn-icon">⏸</span> Pause
+            </button>
+            <button id="cancelTimerBtn" class="btn-timer-secondary" style="display: none;">
+              <span class="btn-icon">✕</span> Cancel
+            </button>
+            <button id="fullscreenZenBtn" class="btn-timer-zen" title="Calm Fullscreen Mode">
+              <span class="btn-icon">⛶</span> Fullscreen Mode
+            </button>
+          </div>
+        </div>
+
+        <!-- Completed Detox Sessions Log -->
+        <div class="section-divider">
+          <span class="section-tag">:: Completed Detox Sessions</span>
+        </div>
+
+        <div class="notion-card">
+          <div class="detox-log-summary">
+            <div class="log-stat">
+              <span class="log-stat-val" id="totalDetoxSessionsCount">0</span>
+              <span class="log-stat-label">Sessions Completed</span>
+            </div>
+            <div class="log-stat">
+              <span class="log-stat-val" id="totalDetoxMinutesCount">0m</span>
+              <span class="log-stat-label">Mindful Minutes</span>
+            </div>
+          </div>
+
+          <div class="detox-log-list" id="detoxSessionList">
+            <!-- Dynamically populated -->
+            <div class="empty-state">
+              <span class="empty-icon">☁️</span>
+              <p>No detox sessions logged yet today. Take 15 minutes away from your screen!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 4: PROGRESS -->
+      <!-- ========================================================= -->
+      <section id="view-progress" class="view-panel">
+        <div class="hero-block">
+          <div class="hero-meta">
+            <span class="section-tag">:: 04 / Marginalia</span>
+            <span class="hero-date">14-Day Trajectory</span>
+          </div>
+          <h1 class="hero-heading">Every Wave Leaves A Mark.</h1>
+          <p class="hero-subtext">Witness your screen time contract as your offline presence expands.</p>
+        </div>
+
+        <!-- Streak & Badges Row -->
+        <div class="streak-badges-grid">
+          <!-- Streak Card -->
+          <div class="notion-card streak-card">
+            <span class="card-sub-tag">Current Streak</span>
+            <div class="streak-number-row">
+              <span class="streak-flame">🌊</span>
+              <span class="streak-val" id="currentStreakVal">0</span>
+              <span class="streak-unit">days</span>
+            </div>
+            <p class="streak-desc" id="streakDesc">Days staying under your daily limit.</p>
+          </div>
+
+          <!-- Badges Collection Card -->
+          <div class="notion-card badges-card">
+            <span class="card-sub-tag">Milestone Badges</span>
+            <div class="badges-row">
+              <div class="badge-item locked" id="badge-3">
+                <div class="badge-emblem">🌱</div>
+                <strong class="badge-name">Active Drift</strong>
+                <span class="badge-req">3-Day Streak</span>
+                <span class="badge-status-tag" id="badge-status-3">Locked</span>
+              </div>
+              <div class="badge-item locked" id="badge-7">
+                <div class="badge-emblem">☁️</div>
+                <strong class="badge-name">Clear Horizon</strong>
+                <span class="badge-req">7-Day Streak</span>
+                <span class="badge-status-tag" id="badge-status-7">Locked</span>
+              </div>
+              <div class="badge-item locked" id="badge-14">
+                <div class="badge-emblem">🧭</div>
+                <strong class="badge-name">Open Canvas</strong>
+                <span class="badge-req">14-Day Streak</span>
+                <span class="badge-status-tag" id="badge-status-14">Locked</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Before-vs-After Comparison Card -->
+        <div class="notion-card comparison-card">
+          <div class="card-inner-header">
+            <span class="badge-tag">Trajectory</span>
+            <h3>Before vs After (Week 1 vs Latest Week)</h3>
+            <p class="card-desc">Comparing your first 7 tracked days against your most recent 7 days.</p>
+          </div>
+
+          <div class="comparison-grid">
+            <div class="comparison-col">
+              <span class="comp-col-label">Week 1 (Baseline)</span>
+              <div class="comp-val" id="week1AvgVal">--</div>
+              <span class="comp-sub">Daily Average</span>
+              <div class="comp-total-pill" id="week1TotalVal">Total: --</div>
+            </div>
+
+            <div class="comparison-delta-col">
+              <div class="delta-arrow" id="compDeltaArrow">↓</div>
+              <div class="delta-percent" id="compDeltaPercent">--%</div>
+              <span class="delta-label">Reduction</span>
+            </div>
+
+            <div class="comparison-col highlight-col">
+              <span class="comp-col-label">Latest Week</span>
+              <div class="comp-val text-cerulean" id="latestWeekAvgVal">--</div>
+              <span class="comp-sub">Daily Average</span>
+              <div class="comp-total-pill" id="latestWeekTotalVal">Total: --</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Screen Time Line Chart -->
+        <div class="section-divider">
+          <span class="section-tag">:: 14-Day Screen Time History (Chart.js)</span>
+        </div>
+
+        <div class="notion-card chart-card">
+          <div class="chart-header">
+            <div>
+              <h3>Total Daily Screen Time</h3>
+              <span class="chart-subtitle">Hours logged per day vs daily budget limit</span>
+            </div>
+            <div class="chart-legend-custom">
+              <span class="legend-dot dot-screen"></span> Screen Time
+              <span class="legend-dot dot-limit"></span> Limit Line
+            </div>
+          </div>
+          <div class="chart-canvas-container">
+            <canvas id="progressChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 5: COACH -->
+      <!-- ========================================================= -->
+      <section id="view-coach" class="view-panel">
+        <div class="hero-block">
+          <div class="hero-meta">
+            <span class="section-tag">:: 05 / The Compass</span>
+            <span class="hero-date">Personalized Strategy</span>
+          </div>
+          <h1 class="hero-heading">Listen To The Wind.</h1>
+          <p class="hero-subtext">Our supportive AI coach inspects your last 14 days of drift patterns and goals to craft an actionable, non-medical plan.</p>
+        </div>
+
+        <!-- Coach Callout Card -->
+        <div class="notion-card coach-trigger-card">
+          <div class="coach-intro-content">
+            <div class="coach-avatar">✒️</div>
+            <div class="coach-text">
+              <h3>Digi Detox AI Coach</h3>
+              <p>Analyzes your category distribution, peak screen hours, streak resilience, and detox windows. Practical, non-judgmental, and structured.</p>
+            </div>
+          </div>
+
+          <div class="coach-action-bar">
+            <button id="getPlanBtn" class="btn-coach-action" onclick="fetchCoachPlan()">
+              <span class="btn-icon">✨</span>
+              <span>Get my plan</span>
+            </button>
+            <span class="coach-note">Sends your last 14 days of anonymous local stats to /api/coach</span>
+          </div>
+        </div>
+
+        <!-- Coach Loading State -->
+        <div id="coachLoading" class="notion-card coach-loading-card" style="display: none;">
+          <div class="calm-spinner"></div>
+          <p class="loading-main-text">Reading your drift patterns...</p>
+          <span class="loading-sub-text">Connecting to Gemini for non-judgmental guidance</span>
+        </div>
+
+        <!-- Coach Error Notice -->
+        <div id="coachError" class="notion-callout error-callout" style="display: none;">
+          <span class="callout-icon">⚠️</span>
+          <div class="callout-content">
+            <strong id="coachErrorTitle">Connection Notice</strong>
+            <p id="coachErrorMessage">Could not reach the coach service. You can review our offline coaching strategy below.</p>
+          </div>
+          <button class="btn-ghost-sm" onclick="fetchCoachPlan(true)">Retry Heuristic</button>
+        </div>
+
+        <!-- Coach Result Output (Markdown / Notion Style Blocks) -->
+        <div id="coachResultContainer" class="coach-result-container" style="display: none;">
+          <div class="coach-result-header">
+            <span class="section-tag">:: Personalized Detox Plan</span>
+            <span class="timestamp" id="coachPlanTimestamp">Just now</span>
+          </div>
+
+          <div class="notion-card coach-blocks-card" id="coachBlocksOutput">
+            <!-- Dynamic Coach Blocks will render here -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 6: CHECKLIST -->
+      <!-- ========================================================= -->
+      <section id="view-checklist" class="view-panel">
+        <div class="hero-block">
+          <div class="hero-meta">
+            <span class="section-tag">:: 06 / Core Ideals</span>
+            <span class="hero-date">Actionable Friction</span>
+          </div>
+          <h1 class="hero-heading">Hand-drawn Warmth &amp; Design.</h1>
+          <p class="hero-subtext">Willpower is finite. Design your environment and notification streams so freedom is the default path.</p>
+        </div>
+
+        <!-- Checklist Progress Summary -->
+        <div class="notion-card checklist-summary-card">
+          <div class="checklist-stat-header">
+            <span>Habits Implemented</span>
+            <strong id="checklistProgressText">0 of 8 completed (0%)</strong>
+          </div>
+          <div class="checklist-progress-bar">
+            <div class="checklist-progress-fill" id="checklistProgressFill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Notification Control Group -->
+        <div class="section-divider">
+          <span class="section-tag">:: Group A / Notification Control</span>
+        </div>
+
+        <div class="notion-card checklist-group-card" id="checklistGroupNotifications">
+          <!-- Injected dynamically or pre-rendered -->
+        </div>
+
+        <!-- Environment Design Group -->
+        <div class="section-divider">
+          <span class="section-tag">:: Group B / Environment Design</span>
+        </div>
+
+        <div class="notion-card checklist-group-card" id="checklistGroupEnvironment">
+          <!-- Injected dynamically or pre-rendered -->
+        </div>
+
+        <!-- Add Custom Habit Item -->
+        <div class="notion-card add-habit-card">
+          <form id="addHabitForm" onsubmit="event.preventDefault(); addCustomHabit();">
+            <input type="text" id="customHabitInput" class="custom-habit-input" placeholder="+ Add custom habit (e.g., Leave phone in hallway coat pocket)...">
+            <button type="submit" class="btn-ghost-sm">Add</button>
+          </form>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Notion-style Footer -->
+    <footer class="notion-footer">
+      <div class="footer-left">
+        <span class="footer-tag">Digi Detox</span>
+        <span class="footer-sub">A Sonny Boy inspired digital sanctuary.</span>
+      </div>
+      <div class="footer-right">
+        <span class="palette-swatch swatch-blue" title="Cerulean"></span>
+        <span class="palette-swatch swatch-pale" title="Sunlit Pale"></span>
+        <span class="palette-swatch swatch-green" title="Dusty Grass Green"></span>
+        <span class="palette-swatch swatch-gray" title="Concrete Gray"></span>
+        <span class="palette-swatch swatch-navy" title="Deep Navy"></span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- FULLSCREEN DETOX OVERLAY (CALM SONNY BOY SKY MODE) -->
+  <!-- ========================================================= -->
+  <div id="fullscreenDetoxOverlay" class="zen-overlay">
+    <div class="zen-sky-bg">
+      <div class="zen-cloud cloud-1"></div>
+      <div class="zen-cloud cloud-2"></div>
+      <div class="zen-cloud cloud-3"></div>
+      <div class="zen-floating-chair">🪑</div>
+    </div>
+
+    <div class="zen-content">
+      <div class="zen-header">
+        <span class="zen-badge">✨ Sonny Boy Sanctuary</span>
+        <button id="closeZenOverlayBtn" class="zen-close-btn" title="Exit Fullscreen Mode">✕ Close</button>
+      </div>
+
+      <div class="zen-timer-wrap">
+        <div class="zen-timer-display" id="zenTimerNumbers">15:00</div>
+        <p class="zen-instruction" id="zenStatusMessage">Breathe with the clouds. The world can wait.</p>
+        <div class="zen-breath-ring"></div>
+      </div>
+
+      <div class="zen-controls">
+        <button id="zenPauseBtn" class="btn-zen-action">Pause</button>
+        <button id="zenCompleteEarlyBtn" class="btn-zen-secondary">Complete Session</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastNotification" class="toast-popup">
+    <span id="toastIcon">✨</span>
+    <span id="toastMessage">Goals saved</span>
+  </div>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
