@@ -1,6 +1,6 @@
 /**
  * Digi Detox — Digital Detox Tracker
- * Aesthetics: Notion + Sonny Boy
+ * Aesthetics: Notion + Calm Open Canvas
  * Safe LocalStorage, Phone-First, Calm UX
  */
 

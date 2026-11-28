@@ -1,6 +1,6 @@
 # Digi Detox — Digital Detox Tracker
 
-A mindful, phone-first digital detox web application designed with the **Notion** design philosophy and the nostalgic, calm visual aesthetic of the anime **Sonny Boy** (warm paper warmth, cerulean skies, floating chairs, and hand-drawn accents).
+A mindful, phone-first digital detox web application designed with the **Notion** design philosophy and a nostalgic, calm visual aesthetic (warm paper warmth, cerulean skies, floating chairs, and hand-drawn accents).
 
 Built with plain **HTML/CSS/JS** on the client, zero framework bloat, complete client-side data persistence in `localStorage`, and **ONE** Vercel Serverless Function at `/api/coach.js` powered by Google's Gemini API.
 
@@ -58,7 +58,7 @@ Built with plain **HTML/CSS/JS** on the client, zero framework bloat, complete c
 
 ## 🎨 Aesthetic Reference
 
-Follows the Sonny Boy web design philosophy:
+Follows the calm open-canvas web design philosophy:
 - **Palette**:
   - `Cerulean`: `#4BA3E3`
   - `Sunlit Pale`: `#FDE68A`

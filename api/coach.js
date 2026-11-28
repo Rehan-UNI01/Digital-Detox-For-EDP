@@ -30,7 +30,7 @@ export default async function handler(req, res) {
     const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
     const { history, goals, detoxLogCount } = req.body || {};
 
-    const systemInstruction = `You are the Digi Detox Coach, a compassionate and perceptive digital detox mentor inspired by the anime Sonny Boy and calm, mindful design.
+    const systemInstruction = `You are the Digi Detox Coach, a compassionate and perceptive digital detox mentor inspired by calm, minimalist and mindful design.
 Your tone is supportive, practical, non-judgmental, and strictly non-medical.
 You return concise, beautifully structured markdown with clear headings and short actionable bullet points.
 
@@ -48,7 +48,7 @@ A single, high-impact friction tip to quiet their device (e.g., stripping badges
 A concrete physical boundary tip (e.g., phone charging outside bedroom, analog alarm clocks, out-of-reach docking).
 
 ### 5. Short Encouragement
-A brief, evocative poetic Sonny Boy style encouragement reminding them that life happens outside the glass screen.`;
+A brief, evocative and poetic encouragement reminding them that life happens outside the glass screen.`;
 
     const userPrompt = `Here is my digital detox data for the last 14 days and my current goals:
 Goals:

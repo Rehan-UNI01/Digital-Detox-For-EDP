@@ -1,10 +1,10 @@
 /* ==========================================================================
    Digi Detox — Digital Detox Tracker
-   Aesthetics: Notion + Sonny Boy ("Our Web Design Philosophy")
+   Aesthetics: Notion + Calm Open Canvas
    ========================================================================== */
 
 :root {
-  /* Sonny Boy Palette directly from reference image */
+  /* Color Palette directly from reference image */
   --cerulean: #4BA3E3;
   --cerulean-light: #EBF5FD;
   --cerulean-deep: #2F7DB8;
@@ -76,19 +76,18 @@ body::before {
   z-index: 0;
 }
 
-/* App Container Wrapper */
+/* App Container Wrapper - Full Space Responsive */
 .canvas-wrapper {
   position: relative;
   z-index: 1;
-  max-width: 760px;
-  margin: 0 auto;
+  width: 100%;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   background-color: var(--bg-canvas);
-  border-left: 1px solid var(--border-muted);
-  border-right: 1px solid var(--border-muted);
-  box-shadow: 0 0 35px rgba(24, 35, 60, 0.04);
+  border-left: none;
+  border-right: none;
+  box-shadow: none;
 }
 
 /* ==========================================================================
@@ -98,12 +97,13 @@ body::before {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 18px;
+  padding: 14px 28px;
   background: var(--bg-card);
   border-bottom: 1px solid var(--border-muted);
   position: sticky;
   top: 0;
   z-index: 30;
+  width: 100%;
 }
 
 .window-controls {
@@ -199,16 +199,18 @@ body::before {
   background: var(--bg-card);
   border-bottom: 1px solid var(--border-muted);
   position: sticky;
-  top: 51px;
+  top: 55px;
   z-index: 25;
+  width: 100%;
 }
 
 .nav-scroll-container {
   display: flex;
   overflow-x: auto;
-  padding: 6px 14px;
-  gap: 6px;
+  padding: 8px 28px;
+  gap: 8px;
   scrollbar-width: none;
+  width: 100%;
 }
 .nav-scroll-container::-webkit-scrollbar {
   display: none;
@@ -253,7 +255,8 @@ body::before {
    ========================================================================== */
 .main-content {
   flex: 1;
-  padding: 24px 20px 48px;
+  width: 100%;
+  padding: 24px 28px 48px;
 }
 
 .view-panel {
@@ -398,8 +401,8 @@ body::before {
 .today-hero-card {
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 24px 20px;
+  gap: 32px;
+  padding: 24px 28px;
 }
 
 .ring-container {
@@ -536,8 +539,8 @@ body::before {
 /* Category Grid */
 .category-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
 }
 
 .cat-card {
@@ -1132,8 +1135,8 @@ input:checked + .toggle-slider::before {
    ========================================================================== */
 .streak-badges-grid {
   display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 14px;
+  grid-template-columns: minmax(280px, 1fr) 2fr;
+  gap: 16px;
   margin-bottom: 16px;
 }
 
@@ -1653,7 +1656,7 @@ input:checked + .toggle-slider::before {
 }
 
 /* ==========================================================================
-   FULLSCREEN ZEN MODE OVERLAY (SONNY BOY SKY)
+   FULLSCREEN ZEN MODE OVERLAY (CALM SKY)
    ========================================================================== */
 .zen-overlay {
   display: none;
@@ -1874,11 +1877,12 @@ input:checked + .toggle-slider::before {
 .notion-footer {
   border-top: 1px solid var(--border-muted);
   background: var(--bg-card);
-  padding: 16px 20px;
+  padding: 16px 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-size: 12px;
+  width: 100%;
 }
 
 .footer-left {
