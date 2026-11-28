@@ -3114,3 +3114,494 @@ input:checked + .switch-slider::before {
     font-size: 4.2rem;
   }
 }
+/* ==========================================================================
+   APP LOCK & GATEKEEPER — ADDITIONAL STYLES
+   Appended to main style.css
+   ========================================================================== */
+
+/* -- Try-open demo row --------------------------------------------------- */
+.try-open-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.try-demo-btn {
+  font-size: 0.78rem;
+}
+
+.simulated-label {
+  font-size: 0.68rem;
+  color: var(--text-subtle);
+  font-style: italic;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+/* -- Lock banners on Today view ------------------------------------------ */
+.lock-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--status-danger-bg);
+  border: 1px solid #FECACA;
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  font-size: 0.82rem;
+  color: var(--status-danger);
+}
+.lock-banner svg { flex-shrink: 0; }
+.lock-banner strong { font-weight: 600; }
+.lock-banner .sim-tag {
+  margin-left: auto;
+  font-size: 0.68rem;
+  opacity: 0.65;
+  font-style: italic;
+}
+
+/* Lock badge on cat cards */
+.cat-lock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 20px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.cat-card.is-locked {
+  border-color: #FECACA !important;
+  box-shadow: 0 0 0 1px #FCA5A5 !important;
+}
+
+/* -- Locked Apps Config card --------------------------------------------- */
+.locked-apps-card {
+  padding: 20px;
+}
+
+.locked-apps-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .locked-apps-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.locked-app-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.locked-app-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+/* -- Make it real card --------------------------------------------------- */
+.make-real-card {
+  padding: 22px;
+}
+
+.make-real-header {
+  margin-bottom: 18px;
+}
+
+.make-real-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 640px) {
+  .make-real-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.make-real-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.make-real-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.android-icon { background: #E6F4EA; color: #34A853; }
+.ios-icon     { background: #F0F0F5; color: #555; }
+
+.make-real-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-main);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.make-real-steps {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+/* -- Gatekeeper Log ------------------------------------------------------ */
+.gatekeeper-log-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+}
+
+.gatekeeper-log-item:last-child { border-bottom: none; }
+
+.gk-log-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gk-decision-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.gk-decision-pill.grant { background: var(--status-success-bg); color: var(--status-success); }
+.gk-decision-pill.deny  { background: var(--status-danger-bg);  color: var(--status-danger);  }
+.gk-decision-pill.emergency { background: #FEF3C7; color: var(--status-warning); }
+
+.gk-log-app { font-weight: 600; color: var(--text-main); }
+.gk-log-time { margin-left: auto; color: var(--text-subtle); font-size: 0.72rem; }
+.gk-log-reason { color: var(--text-muted); }
+.gk-log-message { color: var(--text-subtle); font-style: italic; }
+
+/* -- Phone lock overlay -------------------------------------------------- */
+.phone-lock-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 20, 15, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.phone-frame {
+  width: 320px;
+  height: 620px;
+  background: linear-gradient(165deg, #1A1E23 0%, #0D1117 100%);
+  border-radius: 44px;
+  border: 2.5px solid rgba(255,255,255,0.12);
+  box-shadow:
+    0 0 0 6px rgba(255,255,255,0.03),
+    0 40px 80px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.08);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+}
+
+.phone-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 22px 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+.phone-clock { font-size: 0.8rem; font-weight: 700; }
+.phone-status-icons { display: flex; gap: 6px; align-items: center; opacity: 0.7; }
+
+.phone-notch {
+  width: 100px;
+  height: 28px;
+  background: #0D1117;
+  border-radius: 0 0 20px 20px;
+  margin: 2px auto 0;
+  flex-shrink: 0;
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,0.05);
+}
+
+.phone-lock-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 24px 36px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.phone-app-icon {
+  font-size: 3rem;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+}
+
+.phone-app-name {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+  opacity: 0.95;
+}
+
+.phone-lock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(192, 38, 38, 0.2);
+  border: 1px solid rgba(192, 38, 38, 0.4);
+  color: #FCA5A5;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 20px;
+  margin-bottom: 16px;
+}
+
+.phone-lock-reason {
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+.phone-countdown-pill {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  padding: 6px 16px;
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.75);
+  margin-bottom: 28px;
+}
+
+.phone-countdown-pill strong {
+  color: #fff;
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+
+.phone-action-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin-top: auto;
+}
+
+.phone-btn {
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: 14px;
+  border: none;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s, opacity 0.15s;
+}
+.phone-btn:active { transform: scale(0.97); }
+
+.phone-btn-primary {
+  background: rgba(255,255,255,0.14);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.18);
+}
+.phone-btn-primary:hover { background: rgba(255,255,255,0.2); }
+
+.phone-btn-ghost {
+  background: rgba(24, 61, 50, 0.6);
+  color: #A8BDAA;
+  border: 1px solid rgba(168, 189, 170, 0.3);
+}
+.phone-btn-ghost:hover { background: rgba(24, 61, 50, 0.8); }
+
+.emergency-link {
+  display: block;
+  margin-top: 14px;
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.3);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.emergency-link:hover { color: rgba(255,255,255,0.55); }
+
+/* -- Gatekeeper modal elements ------------------------------------------- */
+.gatekeeper-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--text-main);
+  background: var(--bg-subtle);
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.gatekeeper-textarea:focus { border-color: var(--primary); background: #fff; }
+
+.ext-warning {
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: var(--status-warning-bg);
+  border: 1px solid #FDE68A;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  color: var(--status-warning);
+}
+
+.gatekeeper-decision-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 12px;
+}
+.gatekeeper-decision-banner.granted {
+  background: var(--status-success-bg);
+  color: var(--status-success);
+  border: 1px solid #A7F3D0;
+}
+.gatekeeper-decision-banner.denied {
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
+  border: 1px solid #FECACA;
+}
+
+.gatekeeper-message {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.gatekeeper-challenge {
+  background: var(--accent-mint-light);
+  border: 1px solid var(--accent-mint);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-top: 10px;
+}
+.gatekeeper-challenge strong { font-size: 0.82rem; color: var(--text-muted); }
+.gatekeeper-challenge p { font-size: 0.88rem; color: var(--text-main); margin: 6px 0 12px; font-weight: 500; }
+
+.challenge-timer-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.challenge-countdown {
+  font-family: var(--font-numeric);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--primary);
+  min-width: 50px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* -- Extension active modal ---------------------------------------------- */
+.ext-active-icon { font-size: 2.5rem; }
+
+.ext-countdown-display {
+  font-family: var(--font-numeric);
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* -- Emergency override modal -------------------------------------------- */
+.emergency-warning-box {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: #FEF3C7;
+  border: 1px solid #FDE68A;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  font-size: 0.84rem;
+  color: #92400E;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+.emergency-warning-box svg { flex-shrink: 0; margin-top: 1px; }
+
+.emergency-phrase-box {
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-medium);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-style: italic;
+  line-height: 1.5;
+  margin-bottom: 4px;
+}
+
+.emergency-countdown-ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 10px auto 0;
+}
+
+.emergency-ring-num {
+  position: absolute;
+  font-family: var(--font-numeric);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--status-danger);
+  font-variant-numeric: tabular-nums;
+}
+
+/* modal-sm size */
+.modal-sm { max-width: 380px; }

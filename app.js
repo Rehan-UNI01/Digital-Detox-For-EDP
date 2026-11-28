@@ -277,6 +277,8 @@ function renderTodayView() {
     }
     if (inputEl) inputEl.value = '';
   });
+  // Update app lock badge/banner UI after every today render
+  if (typeof updateTodayLockUI === 'function') updateTodayLockUI();
 }
 
 function addMinutes(category, mins) {
@@ -2114,4 +2116,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Initialize Gemini AI Suite
   initAiSuite();
+
+  // Initialize App Lock & Gatekeeper
+  if (typeof initAppLock === 'function') initAppLock();
 });
