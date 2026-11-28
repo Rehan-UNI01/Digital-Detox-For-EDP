@@ -198,10 +198,10 @@ function renderTodayView() {
   if (diffValEl) {
     if (diffMins > 0) {
       diffValEl.textContent = `+${formatMinutesToHours(diffMins)}`;
-      diffValEl.style.color = 'var(--danger-crimson)';
+      diffValEl.style.color = 'var(--status-danger)';
     } else {
       diffValEl.textContent = `-${formatMinutesToHours(Math.abs(diffMins))}`;
-      diffValEl.style.color = 'var(--dusty-green)';
+      diffValEl.style.color = 'var(--status-success)';
     }
   }
 
@@ -229,12 +229,16 @@ function renderTodayView() {
   if (statusBanner && statusTitle && statusMsg) {
     if (diffMins > 0) {
       statusBanner.classList.add('is-over');
-      if (statusIcon) statusIcon.textContent = '⚠️';
+      if (statusIcon) {
+        statusIcon.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+      }
       statusTitle.textContent = 'Over your limit';
       statusMsg.textContent = `${formatMinutesToHours(diffMins)} over today's boundary. Be gentle with yourself—step away and take a breath.`;
     } else {
       statusBanner.classList.remove('is-over');
-      if (statusIcon) statusIcon.textContent = '✨';
+      if (statusIcon) {
+        statusIcon.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
+      }
       statusTitle.textContent = 'Under your limit';
       const remaining = Math.abs(diffMins);
       statusMsg.textContent = `${formatMinutesToHours(remaining)} of mindful space left. You're giving your mind room to drift.`;
@@ -266,7 +270,7 @@ function renderTodayView() {
     if (barEl) {
       barEl.style.width = `${catPct}%`;
       if (logged > catLimit) {
-        barEl.style.backgroundColor = 'var(--danger-crimson)';
+        barEl.style.backgroundColor = 'var(--status-danger)';
       } else {
         barEl.style.backgroundColor = '';
       }
@@ -731,14 +735,14 @@ function renderProgressView() {
   if (deltaPercentEl && deltaArrowEl) {
     if (deltaMins >= 0) {
       deltaPercentEl.textContent = `-${Math.abs(deltaPct)}%`;
-      deltaPercentEl.style.color = 'var(--dusty-green)';
+      deltaPercentEl.style.color = 'var(--status-success)';
       deltaArrowEl.textContent = '↓';
-      deltaArrowEl.style.color = 'var(--dusty-green)';
+      deltaArrowEl.style.color = 'var(--status-success)';
     } else {
       deltaPercentEl.textContent = `+${Math.abs(deltaPct)}%`;
-      deltaPercentEl.style.color = 'var(--danger-crimson)';
+      deltaPercentEl.style.color = 'var(--status-danger)';
       deltaArrowEl.textContent = '↑';
-      deltaArrowEl.style.color = 'var(--danger-crimson)';
+      deltaArrowEl.style.color = 'var(--status-danger)';
     }
   }
 
@@ -805,21 +809,21 @@ function renderScreenTimeChart(history, limitMins) {
         {
           label: 'Screen Time (Hours)',
           data: dataHours,
-          borderColor: '#4BA3E3',
-          backgroundColor: 'rgba(75, 163, 227, 0.12)',
+          borderColor: '#183D32',
+          backgroundColor: 'rgba(24, 61, 50, 0.08)',
           fill: true,
           tension: 0.35,
           borderWidth: 2.5,
           pointBackgroundColor: '#FFFFFF',
-          pointBorderColor: '#18233C',
-          pointBorderWidth: 1.5,
+          pointBorderColor: '#183D32',
+          pointBorderWidth: 2,
           pointRadius: 4,
           pointHoverRadius: 6
         },
         {
           label: 'Daily Limit',
           data: limitLineData,
-          borderColor: '#D97706',
+          borderColor: '#B45309',
           borderWidth: 1.5,
           borderDash: [5, 5],
           pointRadius: 0,
@@ -834,11 +838,11 @@ function renderScreenTimeChart(history, limitMins) {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: '#18233C',
+          backgroundColor: '#183D32',
           titleFont: { family: 'Plus Jakarta Sans', size: 12 },
-          bodyFont: { family: 'Space Mono', size: 12 },
+          bodyFont: { family: 'Manrope', size: 12 },
           padding: 10,
-          cornerRadius: 6,
+          cornerRadius: 8,
           callbacks: {
             label: function(context) {
               const idx = context.dataIndex;
@@ -852,11 +856,11 @@ function renderScreenTimeChart(history, limitMins) {
         y: {
           beginAtZero: true,
           grid: {
-            color: '#E2DDD3'
+            color: '#E5E8E2'
           },
           ticks: {
-            font: { family: 'Space Mono', size: 10 },
-            color: '#334155',
+            font: { family: 'Manrope', size: 10 },
+            color: '#5F6B65',
             callback: function(value) {
               return value + 'h';
             }
@@ -867,8 +871,8 @@ function renderScreenTimeChart(history, limitMins) {
             display: false
           },
           ticks: {
-            font: { family: 'Plus Jakarta Sans', size: 10 },
-            color: '#334155'
+            font: { family: 'Inter', size: 10 },
+            color: '#5F6B65'
           }
         }
       }

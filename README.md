@@ -56,17 +56,18 @@ Built with plain **HTML/CSS/JS** on the client, zero framework bloat, complete c
 
 ---
 
-## 🎨 Aesthetic Reference
+## 🎨 Design System & Visual Identity
 
-Follows the calm open-canvas web design philosophy:
+Modern, premium digital wellness SaaS aesthetic:
 - **Palette**:
-  - `Cerulean`: `#4BA3E3`
-  - `Sunlit Pale`: `#FDE68A`
-  - `Dusty Grass Green`: `#65A376`
-  - `Concrete Gray`: `#9CA3AF`
-  - `Deep Navy`: `#18233C`
-  - `Canvas Cream`: `#FAF7EE`
-- Raw ink borders, macOS-inspired window controls, Notion block handles (`::`), and playful handwritten notes (`Caveat`).
+  - `Primary Forest Green`: `#183D32`
+  - `Soft Sage Green`: `#A8BDAA`
+  - `Muted Mint`: `#DCEBE0`
+  - `Warm Off-White`: `#F7F8F5`
+  - `Deep Charcoal Text`: `#202A26`
+  - `Card Crisp White`: `#FFFFFF`
+  - `Subtle Neutral Borders`: `#E5E8E2`
+- **Typography**: Manrope, Plus Jakarta Sans, and Inter with clean tabular metrics and responsive layouts.
 
 ---
 
