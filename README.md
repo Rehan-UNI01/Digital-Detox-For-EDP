@@ -56,6 +56,40 @@ Built with plain **HTML/CSS/JS** on the client, zero framework bloat, complete c
 
 ---
 
+## 🤖 Gemini AI Suite (`/api/ai.js`)
+
+A single, unified Vercel Serverless Function at `/api/ai.js` handling 5 intelligent modes powered by Google Gemini:
+
+1. **`mode: "scan"` (Today View)**:
+   - Upload phone screenshot of Screen Time / Digital Wellbeing.
+   - Resized and compressed in browser (max 1280px, JPEG quality 0.7) to stay safely under Vercel's 4.5 MB body limit.
+   - Gemini parses per-app minutes and sorts into Social, Entertainment, Study, or Other.
+   - Shows an editable table before adding to today's log. Image is never stored.
+
+2. **`mode: "chat"` (Floating Coach on Every View)**:
+   - Floating "Ask coach" button opens an interactive chat drawer.
+   - Passes user's last 14 days of data, goals, and last 6 messages.
+   - Replies in 3 to 5 supportive, non-medical sentences.
+   - Includes compassionate safety safeguards if self-harm or severe distress is mentioned.
+
+3. **`mode: "urge"` (Detox View)**:
+   - "I want to scroll" intervention button.
+   - Formulates an immediate 60-second dopamine reset: compassionate reflection line, immediate physical replacement activity, and 3 guided breathing steps with live 60-second countdown.
+   - Automatically logs a 1-minute detox session upon completion.
+
+4. **`mode: "setup"` (Goals View)**:
+   - "Suggest my limits" opens a routine architect form (wake time, sleep time, work hours, distracting apps).
+   - Gemini recommends category limits and a weekly reduction percentage with clear reasoning.
+   - Includes one-click Apply and Cancel actions.
+
+5. **`mode: "checklist"` (Checklist View)**:
+   - "Personalise my checklist" tailors 6 practical habits (3 Notification Control, 3 Environment Design) based on top distractions.
+   - One-click "Add all" appends them to your active checklist.
+
+*Note: All modes feature friendly loading states, retry buttons, a 10-second client-side rate limit cooldown, and robust offline heuristic fallbacks.*
+
+---
+
 ## 🎨 Design System & Visual Identity
 
 Modern, premium digital wellness SaaS aesthetic:

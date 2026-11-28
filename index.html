@@ -196,6 +196,17 @@
             <h2 class="section-title">Category Breakdown</h2>
             <span class="section-desc">Log your usage across daily streams or enter precise duration</span>
           </div>
+          <div class="section-heading-actions">
+            <button id="uploadScanBtn" class="btn-action-ghost" title="Scan Screen Time / Digital Wellbeing screenshot with Gemini">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <span>Upload screenshot</span>
+            </button>
+            <input type="file" id="scanFileInput" accept="image/*" style="display: none;">
+          </div>
         </div>
 
         <!-- Category Grid -->
@@ -422,6 +433,14 @@
             <h2 class="section-title">Daily Category Base Limits</h2>
             <span class="section-desc">Set your baseline daily minute allowance for each category</span>
           </div>
+          <div class="section-heading-actions">
+            <button id="suggestLimitsBtn" class="btn-action-ghost" title="Let Gemini suggest personalized limits based on your schedule">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              <span>Suggest my limits</span>
+            </button>
+          </div>
         </div>
 
         <div class="saas-card">
@@ -599,6 +618,16 @@
 
         <!-- Master Detox Timer Card -->
         <div class="saas-card timer-hero-card">
+          <!-- Urge Relief Banner Button -->
+          <div class="urge-banner-wrap">
+            <button id="urgeInterventionBtn" class="btn-urge-relief" title="Compulsive scroll urge? Take a 60-second guided reset">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              <span>I want to scroll</span>
+            </button>
+          </div>
+
           <!-- Preset Duration Selector -->
           <div class="timer-segmented-bar" id="timerPresetGroup">
             <button class="preset-btn active" data-mins="15">15 min</button>
@@ -924,8 +953,16 @@
         <!-- Checklist Progress Card -->
         <div class="saas-card checklist-stat-card">
           <div class="stat-header-row">
-            <span class="stat-heading">Habits Implemented</span>
-            <strong class="stat-progress-text" id="checklistProgressText">0 of 8 completed (0%)</strong>
+            <div>
+              <span class="stat-heading">Habits Implemented</span>
+              <strong class="stat-progress-text" id="checklistProgressText">0 of 8 completed (0%)</strong>
+            </div>
+            <button id="personaliseChecklistBtn" class="btn-action-ghost" title="Generate tailored habits using Gemini">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              <span>Personalise my checklist</span>
+            </button>
           </div>
           <div class="progress-bar-track">
             <div class="progress-bar-fill" id="checklistProgressFill" style="width: 0%;"></div>
@@ -1033,6 +1070,351 @@
   <div id="toastNotification" class="saas-toast">
     <div class="toast-icon-circle" id="toastIcon">✓</div>
     <span id="toastMessage">Goals saved</span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- FLOATING ASK COACH BUTTON & CHAT DRAWER -->
+  <!-- ========================================================= -->
+  <button id="floatingChatBtn" class="floating-chat-trigger" title="Ask Digi Detox Coach">
+    <div class="chat-trigger-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+    </div>
+    <span class="chat-trigger-text">Ask coach</span>
+  </button>
+
+  <div id="chatDrawer" class="chat-drawer">
+    <div class="chat-drawer-header">
+      <div class="chat-header-info">
+        <div class="chat-avatar-leaf">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a10 10 0 1 0 10 10c0-4.42-3-8-7.5-9.5A10 10 0 0 0 12 2z"></path>
+          </svg>
+        </div>
+        <div>
+          <strong class="chat-header-title">Digi Detox Coach</strong>
+          <span class="chat-header-status"><span class="status-dot-pulse"></span> Online • Grounded Guidance</span>
+        </div>
+      </div>
+      <button id="closeChatDrawerBtn" class="chat-close-btn" title="Close chat">✕</button>
+    </div>
+
+    <!-- Scrollable Message Body -->
+    <div class="chat-messages-body" id="chatMessagesContainer">
+      <div class="chat-msg-row coach-row">
+        <div class="chat-bubble coach-bubble">
+          <p>Hello! I'm your Digi Detox Coach. How can I help you navigate your screen habits or protect your mental clarity today?</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Suggestions -->
+    <div class="chat-quick-suggestions" id="chatQuickChips">
+      <button class="quick-chip" onclick="sendChatPrompt('How do I resist the morning scroll?')">Morning scroll tips</button>
+      <button class="quick-chip" onclick="sendChatPrompt('I feel guilty about my screen time today.')">Overcoming screen guilt</button>
+      <button class="quick-chip" onclick="sendChatPrompt('Give me a 1-hour focus strategy.')">1-hour deep work</button>
+    </div>
+
+    <!-- Cooldown Warning -->
+    <div id="chatCooldownNotice" class="chat-cooldown-notice" style="display: none;">
+      <span>Rate limit cooldown: Please wait <strong id="chatCooldownSecs">10</strong>s...</span>
+    </div>
+
+    <!-- Chat Input Strip -->
+    <form id="chatForm" class="chat-input-row" onsubmit="event.preventDefault(); submitChatMessage();">
+      <input type="text" id="chatInput" class="chat-text-input" placeholder="Ask a supportive question..." autocomplete="off">
+      <button type="submit" id="sendChatBtn" class="chat-send-btn" title="Send message">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </form>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: SCREEN TIME SCANNER (TODAY VIEW) -->
+  <!-- ========================================================= -->
+  <div id="scanModal" class="saas-modal-backdrop">
+    <div class="saas-modal-card modal-lg">
+      <div class="saas-modal-header">
+        <div>
+          <span class="pill-tag-soft">Vision AI OCR</span>
+          <h3 class="saas-modal-title">Screen Time Screenshot Scanner</h3>
+        </div>
+        <button id="closeScanModalBtn" class="saas-modal-close" title="Close">✕</button>
+      </div>
+
+      <div class="saas-modal-body">
+        <!-- Loading State -->
+        <div id="scanLoadingState" class="modal-loading-stage" style="display: none;">
+          <div class="saas-spinner"></div>
+          <h4 class="loading-headline">Analyzing screenshot with Gemini...</h4>
+          <p class="loading-subline">Extracting apps, calculating minutes, and sorting into categories.</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="scanErrorState" class="modal-error-banner" style="display: none;">
+          <div class="error-icon">⚠️</div>
+          <div class="error-msg">
+            <strong id="scanErrorTitle">Analysis Failed</strong>
+            <p id="scanErrorMessage">Could not process the screenshot.</p>
+          </div>
+          <button id="retryScanBtn" class="btn-action-ghost">Retry</button>
+        </div>
+
+        <!-- Table Container -->
+        <div id="scanTableContainer" style="display: none;">
+          <p class="table-instructions">Review and adjust the detected apps and categories below, then click "Add to today's log":</p>
+          <div class="scan-table-wrap">
+            <table class="scan-table">
+              <thead>
+                <tr>
+                  <th>App Name</th>
+                  <th>Duration (Mins)</th>
+                  <th>Category</th>
+                  <th style="width: 50px;">Remove</th>
+                </tr>
+              </thead>
+              <tbody id="scanTableBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="scan-summary-bar">
+            <span>Total to add:</span>
+            <strong id="scanTotalMinutesSummary">0 min</strong>
+          </div>
+
+          <div class="saas-modal-footer">
+            <button id="cancelScanBtn" class="btn-action-ghost">Cancel</button>
+            <button id="applyScanBtn" class="btn-primary-saas">Add to today's log</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: 60-SECOND IMPULSE RESET (DETOX VIEW) -->
+  <!-- ========================================================= -->
+  <div id="urgeModal" class="saas-modal-backdrop">
+    <div class="saas-modal-card modal-md urge-modal-theme">
+      <div class="saas-modal-header">
+        <div>
+          <span class="pill-tag-soft">Impulse Intervention</span>
+          <h3 class="saas-modal-title">60-Second Dopamine Reset</h3>
+        </div>
+        <button id="closeUrgeModalBtn" class="saas-modal-close" title="Close">✕</button>
+      </div>
+
+      <div class="saas-modal-body">
+        <!-- Loading -->
+        <div id="urgeLoadingState" class="modal-loading-stage" style="display: none;">
+          <div class="saas-spinner"></div>
+          <h4 class="loading-headline">Formulating grounding intervention...</h4>
+        </div>
+
+        <!-- Error -->
+        <div id="urgeErrorState" class="modal-error-banner" style="display: none;">
+          <div class="error-icon">⚠️</div>
+          <div class="error-msg">
+            <strong id="urgeErrorTitle">Notice</strong>
+            <p id="urgeErrorMessage">Service unavailable. Using offline grounding protocol.</p>
+          </div>
+          <button id="retryUrgeBtn" class="btn-action-ghost">Retry</button>
+        </div>
+
+        <!-- Active Content -->
+        <div id="urgeContentContainer">
+          <!-- Empathetic Line -->
+          <div class="urge-quote-box">
+            <p id="urgeMessage">Notice the craving without judging it—this is just a passing dopamine wave, not an instruction you must obey.</p>
+          </div>
+
+          <!-- 60s Timer Clock -->
+          <div class="urge-timer-dial">
+            <div class="urge-timer-number" id="urgeTimerNumbers">01:00</div>
+            <span class="urge-timer-sub">Deep breath in... and out</span>
+          </div>
+
+          <!-- Activity Box -->
+          <div class="urge-activity-card">
+            <div class="activity-icon-badge">🌱</div>
+            <div>
+              <strong class="activity-title">Immediate Replacement Activity</strong>
+              <p id="urgeActivity" class="activity-desc">Stand up, roll your shoulders back 5 times, and drink a tall glass of cold water.</p>
+            </div>
+          </div>
+
+          <!-- 3 Breathing Steps -->
+          <div class="breathing-steps-card">
+            <strong class="steps-heading">Guided Breath Rhythm</strong>
+            <div class="breathing-steps-list" id="urgeBreathingSteps">
+              <div class="breath-step-item"><span class="step-num">1</span> <span>Inhale slowly through your nose for 4 seconds</span></div>
+              <div class="breath-step-item"><span class="step-num">2</span> <span>Hold your breath gently for 4 seconds</span></div>
+              <div class="breath-step-item"><span class="step-num">3</span> <span>Exhale smoothly through your mouth for 6 seconds</span></div>
+            </div>
+          </div>
+
+          <div class="saas-modal-footer">
+            <button id="completeUrgeBtn" class="btn-primary-saas" style="width: 100%;">
+              <span>I feel calmer / Complete (+1m detox)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: SUGGEST MY LIMITS (GOALS VIEW) -->
+  <!-- ========================================================= -->
+  <div id="setupModal" class="saas-modal-backdrop">
+    <div class="saas-modal-card modal-md">
+      <div class="saas-modal-header">
+        <div>
+          <span class="pill-tag-soft">AI Schedule Architect</span>
+          <h3 class="saas-modal-title">Suggest My Daily Limits</h3>
+        </div>
+        <button id="closeSetupModalBtn" class="saas-modal-close" title="Close">✕</button>
+      </div>
+
+      <div class="saas-modal-body">
+        <!-- Form -->
+        <form id="setupForm" onsubmit="event.preventDefault(); submitSetupLimits();">
+          <div class="form-row-grid">
+            <div class="form-field">
+              <label class="form-label" for="setupWakeTime">Wake Up Time</label>
+              <input type="time" id="setupWakeTime" class="input-saas-number" value="07:00" required>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="setupSleepTime">Target Sleep Time</label>
+              <input type="time" id="setupSleepTime" class="input-saas-number" value="23:00" required>
+            </div>
+          </div>
+
+          <div class="form-field" style="margin-top: 14px;">
+            <label class="form-label" for="setupWorkHours">Daily Work / Study Commitment</label>
+            <input type="text" id="setupWorkHours" class="input-saas-number" value="8 hours (9 AM - 5 PM)" placeholder="e.g. 6 hours of college lectures" required>
+          </div>
+
+          <div class="form-field" style="margin-top: 14px;">
+            <label class="form-label" for="setupTopApps">Main Time-Wasting Distractions</label>
+            <input type="text" id="setupTopApps" class="input-saas-number" value="Instagram Reels, YouTube Shorts, Reddit" placeholder="e.g. TikTok, Twitter, mobile gaming" required>
+          </div>
+
+          <button type="submit" id="generateSetupBtn" class="btn-primary-saas" style="margin-top: 20px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            <span>Analyze &amp; Suggest Limits</span>
+          </button>
+        </form>
+
+        <!-- Loading -->
+        <div id="setupLoadingState" class="modal-loading-stage" style="display: none;">
+          <div class="saas-spinner"></div>
+          <h4 class="loading-headline">Balancing your schedule with Gemini...</h4>
+        </div>
+
+        <!-- Error -->
+        <div id="setupErrorState" class="modal-error-banner" style="display: none;">
+          <div class="error-icon">⚠️</div>
+          <div class="error-msg">
+            <strong id="setupErrorTitle">Notice</strong>
+            <p id="setupErrorMessage">Could not connect to Gemini.</p>
+          </div>
+          <button id="retrySetupBtn" class="btn-action-ghost">Retry</button>
+        </div>
+
+        <!-- Preview Result -->
+        <div id="setupPreviewContainer" style="display: none; margin-top: 20px;">
+          <div class="limits-preview-grid">
+            <div class="limit-preview-box">
+              <span class="preview-cat">Social</span>
+              <strong id="previewSocialLimit" class="preview-val">45m</strong>
+            </div>
+            <div class="limit-preview-box">
+              <span class="preview-cat">Entertainment</span>
+              <strong id="previewEntLimit" class="preview-val">60m</strong>
+            </div>
+            <div class="limit-preview-box">
+              <span class="preview-cat">Study</span>
+              <strong id="previewStudyLimit" class="preview-val">120m</strong>
+            </div>
+            <div class="limit-preview-box">
+              <span class="preview-cat">Other</span>
+              <strong id="previewOtherLimit" class="preview-val">45m</strong>
+            </div>
+          </div>
+
+          <div class="reduction-preview-row">
+            <span>Recommended Weekly Reduction:</span>
+            <strong id="previewReductionPercent">10% / week</strong>
+          </div>
+
+          <div class="reasoning-card">
+            <strong>Why this works:</strong>
+            <p id="setupReasoningText">These limits protect your working blocks while preserving 90 minutes of recovery before bed.</p>
+          </div>
+
+          <div class="saas-modal-footer">
+            <button id="cancelSetupBtn" class="btn-action-ghost">Cancel</button>
+            <button id="applySetupBtn" class="btn-primary-saas">Apply Limits</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: PERSONALISE CHECKLIST (CHECKLIST VIEW) -->
+  <!-- ========================================================= -->
+  <div id="checklistModal" class="saas-modal-backdrop">
+    <div class="saas-modal-card modal-lg">
+      <div class="saas-modal-header">
+        <div>
+          <span class="pill-tag-soft">Habit Customization</span>
+          <h3 class="saas-modal-title">Personalized Habit Recommendations</h3>
+        </div>
+        <button id="closeChecklistModalBtn" class="saas-modal-close" title="Close">✕</button>
+      </div>
+
+      <div class="saas-modal-body">
+        <p class="table-instructions">Gemini generated 6 tailored friction habits based on your 14-day drift patterns:</p>
+
+        <!-- Loading -->
+        <div id="checklistLoadingState" class="modal-loading-stage" style="display: none;">
+          <div class="saas-spinner"></div>
+          <h4 class="loading-headline">Personalizing habits with Gemini...</h4>
+        </div>
+
+        <!-- Error -->
+        <div id="checklistErrorState" class="modal-error-banner" style="display: none;">
+          <div class="error-icon">⚠️</div>
+          <div class="error-msg">
+            <strong id="checklistErrorTitle">Notice</strong>
+            <p id="checklistErrorMessage">Could not connect to AI.</p>
+          </div>
+          <button id="retryChecklistBtn" class="btn-action-ghost">Retry</button>
+        </div>
+
+        <!-- Habits Preview List -->
+        <div id="checklistPreviewContainer" style="display: none;">
+          <div class="habits-preview-grid" id="checklistPreviewList">
+            <!-- Dynamically populated -->
+          </div>
+
+          <div class="saas-modal-footer">
+            <button id="cancelChecklistBtn" class="btn-action-ghost">Cancel</button>
+            <button id="applyChecklistBtn" class="btn-primary-saas">Add All to Checklist</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Scripts -->
