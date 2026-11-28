@@ -1274,6 +1274,799 @@ function refreshActiveView() {
   }
 }
 
+// ============================================================================
+// GEMINI AI SUITE (5 MODES: SCAN, CHAT, URGE, SETUP, CHECKLIST)
+// ============================================================================
+let aiCooldownTimestamp = 0;
+const AI_COOLDOWN_MS = 10000; // 10-second client-side cooldown
+
+function checkAiCooldown() {
+  const now = Date.now();
+  const elapsed = now - aiCooldownTimestamp;
+  if (elapsed < AI_COOLDOWN_MS) {
+    const remainingSecs = Math.ceil((AI_COOLDOWN_MS - elapsed) / 1000);
+    showToast(`Rate limit cooldown: please wait ${remainingSecs}s`, '⏳');
+    return false;
+  }
+  aiCooldownTimestamp = now;
+  return true;
+}
+
+// ----------------------------------------------------------------------------
+// 1. SCREEN TIME SCREENSHOT SCANNER (TODAY VIEW)
+// ----------------------------------------------------------------------------
+let currentScanApps = [];
+
+function initScanFeature() {
+  const uploadBtn = document.getElementById('uploadScanBtn');
+  const fileInput = document.getElementById('scanFileInput');
+  const closeBtn = document.getElementById('closeScanModalBtn');
+  const cancelBtn = document.getElementById('cancelScanBtn');
+  const applyBtn = document.getElementById('applyScanBtn');
+  const retryBtn = document.getElementById('retryScanBtn');
+
+  if (uploadBtn && fileInput) {
+    uploadBtn.addEventListener('click', () => {
+      fileInput.value = '';
+      fileInput.click();
+    });
+
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select an image file (PNG, JPG, etc.)', '⚠️');
+        return;
+      }
+
+      openScanModal();
+      await processAndScanScreenshot(file);
+    });
+  }
+
+  if (closeBtn) closeBtn.addEventListener('click', closeScanModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeScanModal);
+  if (applyBtn) applyBtn.addEventListener('click', applyScanResultsToToday);
+  if (retryBtn) retryBtn.addEventListener('click', () => {
+    if (fileInput) fileInput.click();
+  });
+}
+
+function openScanModal() {
+  const modal = document.getElementById('scanModal');
+  if (modal) modal.classList.add('active');
+}
+
+function closeScanModal() {
+  const modal = document.getElementById('scanModal');
+  if (modal) modal.classList.remove('active');
+}
+
+function compressImage(file, maxWidth = 1280, quality = 0.7) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let width = img.width;
+        let height = img.height;
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        // JPEG compression to remain safely below Vercel's 4.5MB request limit
+        const compressedBase64 = canvas.toDataURL('image/jpeg', quality);
+        resolve(compressedBase64);
+      };
+      img.onerror = () => reject(new Error('Failed to load image for compression.'));
+      img.src = e.target.result;
+    };
+    reader.onerror = () => reject(new Error('Failed to read image file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function processAndScanScreenshot(file) {
+  const loadingEl = document.getElementById('scanLoadingState');
+  const errorEl = document.getElementById('scanErrorState');
+  const errorMsg = document.getElementById('scanErrorMessage');
+  const tableContainer = document.getElementById('scanTableContainer');
+
+  if (loadingEl) loadingEl.style.display = 'block';
+  if (errorEl) errorEl.style.display = 'none';
+  if (tableContainer) tableContainer.style.display = 'none';
+
+  if (!checkAiCooldown()) {
+    if (loadingEl) loadingEl.style.display = 'none';
+    closeScanModal();
+    return;
+  }
+
+  try {
+    const compressedBase64 = await compressImage(file, 1280, 0.7);
+
+    const response = await fetch('/api/ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'scan',
+        image: compressedBase64,
+        mimeType: 'image/jpeg'
+      })
+    });
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      throw new Error(errData.error || `Server responded with code ${response.status}`);
+    }
+
+    const data = await response.json();
+    currentScanApps = Array.isArray(data.apps) && data.apps.length > 0 ? data.apps : generateFallbackScanApps();
+    renderScanTable(currentScanApps);
+
+    if (loadingEl) loadingEl.style.display = 'none';
+    if (tableContainer) tableContainer.style.display = 'block';
+  } catch (err) {
+    console.warn('[Scan AI Warning]:', err.message);
+    if (loadingEl) loadingEl.style.display = 'none';
+    if (errorEl && errorMsg) {
+      errorEl.style.display = 'flex';
+      errorMsg.textContent = `${err.message}. You can review offline sample detected apps.`;
+    }
+    // Offer offline fallback
+    currentScanApps = generateFallbackScanApps();
+    renderScanTable(currentScanApps);
+    if (tableContainer) tableContainer.style.display = 'block';
+  }
+}
+
+function renderScanTable(apps) {
+  const tbody = document.getElementById('scanTableBody');
+  const summaryEl = document.getElementById('scanTotalMinutesSummary');
+  if (!tbody) return;
+
+  tbody.innerHTML = '';
+  let totalMins = 0;
+
+  apps.forEach((app, idx) => {
+    totalMins += (app.minutes || 0);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <input type="text" class="scan-app-input" value="${escapeHtml(app.name)}" onchange="updateScanApp(${idx}, 'name', this.value)">
+      </td>
+      <td>
+        <input type="number" min="0" max="1440" class="scan-mins-input" value="${app.minutes}" onchange="updateScanApp(${idx}, 'minutes', this.value)">
+      </td>
+      <td>
+        <select class="scan-cat-select" onchange="updateScanApp(${idx}, 'category', this.value)">
+          <option value="Social" ${app.category === 'Social' ? 'selected' : ''}>Social</option>
+          <option value="Entertainment" ${app.category === 'Entertainment' ? 'selected' : ''}>Entertainment</option>
+          <option value="Study" ${app.category === 'Study' ? 'selected' : ''}>Study</option>
+          <option value="Other" ${app.category === 'Other' ? 'selected' : ''}>Other</option>
+        </select>
+      </td>
+      <td style="text-align: center;">
+        <button class="btn-remove-row" onclick="removeScanRow(${idx})" title="Remove item">✕</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  if (summaryEl) summaryEl.textContent = `${totalMins} min (${formatMinutesToHours(totalMins)})`;
+}
+
+function updateScanApp(index, field, value) {
+  if (!currentScanApps[index]) return;
+  if (field === 'minutes') {
+    currentScanApps[index].minutes = Math.max(0, parseInt(value, 10) || 0);
+  } else {
+    currentScanApps[index][field] = value;
+  }
+  const summaryEl = document.getElementById('scanTotalMinutesSummary');
+  const totalMins = currentScanApps.reduce((acc, a) => acc + (a.minutes || 0), 0);
+  if (summaryEl) summaryEl.textContent = `${totalMins} min (${formatMinutesToHours(totalMins)})`;
+}
+
+function removeScanRow(index) {
+  currentScanApps.splice(index, 1);
+  renderScanTable(currentScanApps);
+}
+
+function applyScanResultsToToday() {
+  const todayStr = getTodayString();
+  if (!appState.data[todayStr]) {
+    appState.data[todayStr] = { social: 0, entertainment: 0, study: 0, other: 0 };
+  }
+
+  const categoryTotals = { social: 0, entertainment: 0, study: 0, other: 0 };
+  currentScanApps.forEach(app => {
+    const catKey = (app.category || 'Other').toLowerCase();
+    if (categoryTotals[catKey] !== undefined) {
+      categoryTotals[catKey] += (app.minutes || 0);
+    } else {
+      categoryTotals.other += (app.minutes || 0);
+    }
+  });
+
+  DEFAULT_CATEGORIES.forEach(cat => {
+    appState.data[todayStr][cat] = (appState.data[todayStr][cat] || 0) + categoryTotals[cat];
+  });
+
+  safeStorageSet(STORAGE_KEYS.DATA, appState.data);
+  renderTodayView();
+  closeScanModal();
+
+  const totalAdded = Object.values(categoryTotals).reduce((a, b) => a + b, 0);
+  showToast(`Added ${totalAdded}m from screenshot to today's log!`, '📱');
+}
+
+function generateFallbackScanApps() {
+  return [
+    { name: 'Instagram', minutes: 45, category: 'Social' },
+    { name: 'YouTube', minutes: 60, category: 'Entertainment' },
+    { name: 'Chrome', minutes: 30, category: 'Study' },
+    { name: 'WhatsApp', minutes: 25, category: 'Social' },
+    { name: 'Maps', minutes: 15, category: 'Other' }
+  ];
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>'"]/g, tag => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    "'": '&#39;',
+    '"': '&quot;'
+  }[tag] || tag));
+}
+
+// ----------------------------------------------------------------------------
+// 2. FLOATING CHAT DRAWER WITH DIGI DETOX COACH
+// ----------------------------------------------------------------------------
+let chatConversationHistory = [];
+
+function initChatFeature() {
+  const triggerBtn = document.getElementById('floatingChatBtn');
+  const drawer = document.getElementById('chatDrawer');
+  const closeBtn = document.getElementById('closeChatDrawerBtn');
+
+  if (triggerBtn && drawer) {
+    triggerBtn.addEventListener('click', () => {
+      drawer.classList.toggle('active');
+      if (drawer.classList.contains('active')) {
+        const input = document.getElementById('chatInput');
+        if (input) setTimeout(() => input.focus(), 150);
+      }
+    });
+  }
+
+  if (closeBtn && drawer) {
+    closeBtn.addEventListener('click', () => {
+      drawer.classList.remove('active');
+    });
+  }
+}
+
+function sendChatPrompt(promptText) {
+  const input = document.getElementById('chatInput');
+  if (input) {
+    input.value = promptText;
+    submitChatMessage();
+  }
+}
+
+async function submitChatMessage() {
+  const input = document.getElementById('chatInput');
+  const container = document.getElementById('chatMessagesContainer');
+  if (!input || !container) return;
+
+  const text = input.value.trim();
+  if (!text) return;
+
+  // Append user message
+  appendChatBubble('user', text);
+  input.value = '';
+  chatConversationHistory.push({ role: 'user', text });
+
+  // Rate limit cooldown check
+  if (!checkAiCooldown()) {
+    appendChatBubble('coach', 'Please wait a moment before sending another message (10-second rate limit cooldown).');
+    return;
+  }
+
+  // Temporary typing indicator
+  const typingId = 'typing_' + Date.now();
+  const typingEl = document.createElement('div');
+  typingEl.id = typingId;
+  typingEl.className = 'chat-msg-row coach-row';
+  typingEl.innerHTML = `<div class="chat-bubble coach-bubble"><em>Thinking...</em></div>`;
+  container.appendChild(typingEl);
+  container.scrollTop = container.scrollHeight;
+
+  const payload = {
+    mode: 'chat',
+    message: text,
+    messages: chatConversationHistory.slice(-6),
+    history: get14DayHistory(),
+    goals: appState.goals,
+    todayData: appState.data[getTodayString()] || {}
+  };
+
+  try {
+    const res = await fetch('/api/ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const typingNode = document.getElementById(typingId);
+    if (typingNode) typingNode.remove();
+
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || `Status ${res.status}`);
+    }
+
+    const data = await res.json();
+    const reply = data.reply || 'Remember to take gentle offline breaks today.';
+    appendChatBubble('coach', reply);
+    chatConversationHistory.push({ role: 'assistant', text: reply });
+  } catch (err) {
+    const typingNode = document.getElementById(typingId);
+    if (typingNode) typingNode.remove();
+    console.warn('[Chat AI Warning]:', err.message);
+
+    // Heuristic supportive fallback
+    const fallbackReply = generateFallbackChatReply(text);
+    appendChatBubble('coach', fallbackReply);
+    chatConversationHistory.push({ role: 'assistant', text: fallbackReply });
+  }
+}
+
+function appendChatBubble(role, text) {
+  const container = document.getElementById('chatMessagesContainer');
+  if (!container) return;
+
+  const row = document.createElement('div');
+  row.className = `chat-msg-row ${role === 'user' ? 'user-row' : 'coach-row'}`;
+  row.innerHTML = `<div class="chat-bubble ${role === 'user' ? 'user-bubble' : 'coach-bubble'}"><p>${escapeHtml(text)}</p></div>`;
+  container.appendChild(row);
+  container.scrollTop = container.scrollHeight;
+}
+
+function generateFallbackChatReply(userQuery) {
+  const q = userQuery.toLowerCase();
+  if (q.includes('morning') || q.includes('wake')) {
+    return 'The first 30 minutes of your morning set the baseline for your dopamine system. Keep your phone charging in another room and drink a tall glass of water before looking at any glass screens.';
+  }
+  if (q.includes('guilt') || q.includes('fail') || q.includes('over')) {
+    return 'Digital relapse is part of building new neural pathways, not a moral failure. Take one slow breath, set your device face down right now, and step outside for 5 minutes.';
+  }
+  if (q.includes('focus') || q.includes('study') || q.includes('work')) {
+    return 'Put your phone out of your field of view—research shows even a silent phone next to your desk drains cognitive bandwidth. Work in a single 25-minute sprint before checking anything.';
+  }
+  return 'Every offline minute gives you back to your own thoughts. Protect your quiet spaces today and be compassionate with your progress.';
+}
+
+// ----------------------------------------------------------------------------
+// 3. 60-SECOND URGE INTERVENTION (DETOX VIEW)
+// ----------------------------------------------------------------------------
+let urgeIntervalId = null;
+let urgeSecondsRemaining = 60;
+
+function initUrgeFeature() {
+  const triggerBtn = document.getElementById('urgeInterventionBtn');
+  const closeBtn = document.getElementById('closeUrgeModalBtn');
+  const completeBtn = document.getElementById('completeUrgeBtn');
+  const retryBtn = document.getElementById('retryUrgeBtn');
+
+  if (triggerBtn) triggerBtn.addEventListener('click', startUrgeIntervention);
+  if (closeBtn) closeBtn.addEventListener('click', closeUrgeModal);
+  if (completeBtn) completeBtn.addEventListener('click', finishUrgeIntervention);
+  if (retryBtn) retryBtn.addEventListener('click', startUrgeIntervention);
+}
+
+async function startUrgeIntervention() {
+  const modal = document.getElementById('urgeModal');
+  const loadingEl = document.getElementById('urgeLoadingState');
+  const errorEl = document.getElementById('urgeErrorState');
+  const contentEl = document.getElementById('urgeContentContainer');
+
+  if (modal) modal.classList.add('active');
+  if (loadingEl) loadingEl.style.display = 'block';
+  if (errorEl) errorEl.style.display = 'none';
+  if (contentEl) contentEl.style.display = 'none';
+
+  urgeSecondsRemaining = 60;
+  updateUrgeTimerDisplay();
+
+  const payload = {
+    mode: 'urge',
+    goals: appState.goals,
+    todayData: appState.data[getTodayString()] || {}
+  };
+
+  try {
+    const res = await fetch('/api/ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) throw new Error('API connection error');
+    const data = await res.json();
+    populateUrgeData(data);
+  } catch (err) {
+    console.warn('[Urge AI Warning]:', err.message);
+    populateUrgeData({
+      message: "Notice the craving in your chest or fingertips—this is just a temporary dopamine wave, not an order you have to follow.",
+      activity: "Stand up, drink a cool glass of water, and look out the nearest window at the sky.",
+      breathing_steps: [
+        "Inhale slowly through your nose for 4 seconds",
+        "Hold your breath gently for 4 seconds",
+        "Exhale smoothly through your mouth for 6 seconds"
+      ]
+    });
+  } finally {
+    if (loadingEl) loadingEl.style.display = 'none';
+    if (contentEl) contentEl.style.display = 'block';
+
+    // Start 60-second countdown
+    clearInterval(urgeIntervalId);
+    urgeIntervalId = setInterval(() => {
+      if (urgeSecondsRemaining > 0) {
+        urgeSecondsRemaining--;
+        updateUrgeTimerDisplay();
+      } else {
+        clearInterval(urgeIntervalId);
+        finishUrgeIntervention();
+      }
+    }, 1000);
+  }
+}
+
+function populateUrgeData(data) {
+  const msgEl = document.getElementById('urgeMessage');
+  const actEl = document.getElementById('urgeActivity');
+  const stepsContainer = document.getElementById('urgeBreathingSteps');
+
+  if (msgEl) msgEl.textContent = data.message || 'Notice the craving—it will pass like a cloud in the wind.';
+  if (actEl) actEl.textContent = data.activity || 'Drink a glass of cold water and stretch your shoulders.';
+
+  if (stepsContainer && Array.isArray(data.breathing_steps)) {
+    stepsContainer.innerHTML = data.breathing_steps.map((step, idx) => `
+      <div class="breath-step-item">
+        <span class="step-num">${idx + 1}</span>
+        <span>${escapeHtml(step)}</span>
+      </div>
+    `).join('');
+  }
+}
+
+function updateUrgeTimerDisplay() {
+  const displayEl = document.getElementById('urgeTimerNumbers');
+  if (displayEl) {
+    const s = urgeSecondsRemaining;
+    displayEl.textContent = `00:${String(s).padStart(2, '0')}`;
+  }
+}
+
+function finishUrgeIntervention() {
+  clearInterval(urgeIntervalId);
+  closeUrgeModal();
+  playZenChime();
+
+  // Log as a 1-minute detox session
+  const newSession = {
+    id: 'detox_urge_' + Date.now(),
+    date: getTodayString(),
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    duration: 1,
+    status: 'Impulse Reset'
+  };
+
+  if (!appState.detoxLog) appState.detoxLog = [];
+  appState.detoxLog.unshift(newSession);
+  safeStorageSet(STORAGE_KEYS.DETOX_LOG, appState.detoxLog);
+
+  renderDetoxLog();
+  renderTodayView();
+  showToast('⚡ Impulsive urge overcome! +1m mindful detox logged.', '🌱');
+}
+
+function closeUrgeModal() {
+  clearInterval(urgeIntervalId);
+  const modal = document.getElementById('urgeModal');
+  if (modal) modal.classList.remove('active');
+}
+
+// ----------------------------------------------------------------------------
+// 4. SUGGEST MY LIMITS (GOALS VIEW)
+// ----------------------------------------------------------------------------
+let suggestedLimitsCache = null;
+
+function initSetupFeature() {
+  const triggerBtn = document.getElementById('suggestLimitsBtn');
+  const closeBtn = document.getElementById('closeSetupModalBtn');
+  const cancelBtn = document.getElementById('cancelSetupBtn');
+  const applyBtn = document.getElementById('applySetupBtn');
+  const retryBtn = document.getElementById('retrySetupBtn');
+
+  if (triggerBtn) triggerBtn.addEventListener('click', openSetupModal);
+  if (closeBtn) closeBtn.addEventListener('click', closeSetupModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeSetupModal);
+  if (applyBtn) applyBtn.addEventListener('click', applySuggestedLimits);
+  if (retryBtn) retryBtn.addEventListener('click', submitSetupLimits);
+}
+
+function openSetupModal() {
+  const modal = document.getElementById('setupModal');
+  const form = document.getElementById('setupForm');
+  const loading = document.getElementById('setupLoadingState');
+  const error = document.getElementById('setupErrorState');
+  const preview = document.getElementById('setupPreviewContainer');
+
+  if (modal) modal.classList.add('active');
+  if (form) form.style.display = 'block';
+  if (loading) loading.style.display = 'none';
+  if (error) error.style.display = 'none';
+  if (preview) preview.style.display = 'none';
+}
+
+function closeSetupModal() {
+  const modal = document.getElementById('setupModal');
+  if (modal) modal.classList.remove('active');
+}
+
+async function submitSetupLimits() {
+  const wakeTime = document.getElementById('setupWakeTime')?.value || '07:00';
+  const sleepTime = document.getElementById('setupSleepTime')?.value || '23:00';
+  const workHours = document.getElementById('setupWorkHours')?.value || '8 hours';
+  const topApps = document.getElementById('setupTopApps')?.value || 'Instagram, YouTube, TikTok';
+
+  const form = document.getElementById('setupForm');
+  const loading = document.getElementById('setupLoadingState');
+  const error = document.getElementById('setupErrorState');
+  const errorMsg = document.getElementById('setupErrorMessage');
+  const preview = document.getElementById('setupPreviewContainer');
+
+  if (!checkAiCooldown()) return;
+
+  if (form) form.style.display = 'none';
+  if (loading) loading.style.display = 'block';
+  if (error) error.style.display = 'none';
+  if (preview) preview.style.display = 'none';
+
+  const payload = {
+    mode: 'setup',
+    inputs: { wakeTime, sleepTime, workHours, topApps }
+  };
+
+  try {
+    const res = await fetch('/api/ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) throw new Error('Could not calculate schedule limits');
+    const data = await res.json();
+    suggestedLimitsCache = data;
+    renderSetupPreview(data);
+
+    if (loading) loading.style.display = 'none';
+    if (preview) preview.style.display = 'block';
+  } catch (err) {
+    console.warn('[Setup AI Warning]:', err.message);
+    if (loading) loading.style.display = 'none';
+    if (error && errorMsg) {
+      error.style.display = 'flex';
+      errorMsg.textContent = `${err.message}. Reviewing offline suggested limits.`;
+    }
+    // Heuristic fallback
+    suggestedLimitsCache = {
+      limits: { social: 45, entertainment: 60, study: 120, other: 45 },
+      weekly_reduction_percent: 10,
+      reasoning: "These boundaries shield your primary work blocks and protect the hour before bedtime from blue-light disruption."
+    };
+    renderSetupPreview(suggestedLimitsCache);
+    if (preview) preview.style.display = 'block';
+  }
+}
+
+function renderSetupPreview(data) {
+  const limits = data.limits || { social: 45, entertainment: 60, study: 120, other: 45 };
+  const soc = document.getElementById('previewSocialLimit');
+  const ent = document.getElementById('previewEntLimit');
+  const stu = document.getElementById('previewStudyLimit');
+  const oth = document.getElementById('previewOtherLimit');
+  const red = document.getElementById('previewReductionPercent');
+  const reason = document.getElementById('setupReasoningText');
+
+  if (soc) soc.textContent = `${limits.social}m`;
+  if (ent) ent.textContent = `${limits.entertainment}m`;
+  if (stu) stu.textContent = `${limits.study}m`;
+  if (oth) oth.textContent = `${limits.other}m`;
+  if (red) red.textContent = `${data.weekly_reduction_percent || 10}% / week`;
+  if (reason) reason.textContent = data.reasoning || 'Personalized schedule balance.';
+}
+
+function applySuggestedLimits() {
+  if (!suggestedLimitsCache || !suggestedLimitsCache.limits) return;
+  const l = suggestedLimitsCache.limits;
+
+  if (appState.goals) {
+    appState.goals.social = l.social || 45;
+    appState.goals.entertainment = l.entertainment || 60;
+    appState.goals.study = l.study || 120;
+    appState.goals.other = l.other || 45;
+    if (suggestedLimitsCache.weekly_reduction_percent) {
+      appState.goals.reductionPercent = suggestedLimitsCache.weekly_reduction_percent;
+    }
+  }
+
+  safeStorageSet(STORAGE_KEYS.GOALS, appState.goals);
+  renderGoalsView();
+  renderTodayView();
+  closeSetupModal();
+  showToast('✨ AI suggested limits applied!', '🎯');
+}
+
+// ----------------------------------------------------------------------------
+// 5. PERSONALISE MY CHECKLIST (CHECKLIST VIEW)
+// ----------------------------------------------------------------------------
+let suggestedChecklistItems = [];
+
+function initChecklistAiFeature() {
+  const triggerBtn = document.getElementById('personaliseChecklistBtn');
+  const closeBtn = document.getElementById('closeChecklistModalBtn');
+  const cancelBtn = document.getElementById('cancelChecklistBtn');
+  const applyBtn = document.getElementById('applyChecklistBtn');
+  const retryBtn = document.getElementById('retryChecklistBtn');
+
+  if (triggerBtn) triggerBtn.addEventListener('click', generatePersonalizedChecklist);
+  if (closeBtn) closeBtn.addEventListener('click', closeChecklistModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeChecklistModal);
+  if (applyBtn) applyBtn.addEventListener('click', applyPersonalizedChecklist);
+  if (retryBtn) retryBtn.addEventListener('click', generatePersonalizedChecklist);
+}
+
+function closeChecklistModal() {
+  const modal = document.getElementById('checklistModal');
+  if (modal) modal.classList.remove('active');
+}
+
+async function generatePersonalizedChecklist() {
+  const modal = document.getElementById('checklistModal');
+  const loading = document.getElementById('checklistLoadingState');
+  const error = document.getElementById('checklistErrorState');
+  const errorMsg = document.getElementById('checklistErrorMessage');
+  const preview = document.getElementById('checklistPreviewContainer');
+
+  if (modal) modal.classList.add('active');
+  if (loading) loading.style.display = 'block';
+  if (error) error.style.display = 'none';
+  if (preview) preview.style.display = 'none';
+
+  if (!checkAiCooldown()) {
+    if (loading) loading.style.display = 'none';
+    closeChecklistModal();
+    return;
+  }
+
+  const payload = {
+    mode: 'checklist',
+    topApps: 'Social Media & Entertainment feeds',
+    goals: appState.goals,
+    history: get14DayHistory()
+  };
+
+  try {
+    const res = await fetch('/api/ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) throw new Error('Could not formulate habit checklist');
+    const data = await res.json();
+    suggestedChecklistItems = Array.isArray(data.items) ? data.items : generateFallbackChecklistItems();
+    renderChecklistPreview(suggestedChecklistItems);
+
+    if (loading) loading.style.display = 'none';
+    if (preview) preview.style.display = 'block';
+  } catch (err) {
+    console.warn('[Checklist AI Warning]:', err.message);
+    if (loading) loading.style.display = 'none';
+    if (error && errorMsg) {
+      error.style.display = 'flex';
+      errorMsg.textContent = `${err.message}. Showing offline recommendations.`;
+    }
+    suggestedChecklistItems = generateFallbackChecklistItems();
+    renderChecklistPreview(suggestedChecklistItems);
+    if (preview) preview.style.display = 'block';
+  }
+}
+
+function renderChecklistPreview(items) {
+  const listEl = document.getElementById('checklistPreviewList');
+  if (!listEl) return;
+
+  listEl.innerHTML = items.map(item => `
+    <div class="habit-preview-card">
+      <div>
+        <span class="habit-preview-group-badge ${item.group === 'notifications' ? 'group-notif' : 'group-env'}">
+          ${item.group === 'notifications' ? 'Notification Control' : 'Environment Design'}
+        </span>
+        <h4 class="habit-preview-title">${escapeHtml(item.title)}</h4>
+        <p class="habit-preview-desc">${escapeHtml(item.desc)}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+function applyPersonalizedChecklist() {
+  if (!suggestedChecklistItems || suggestedChecklistItems.length === 0) return;
+
+  suggestedChecklistItems.forEach(item => {
+    appState.checklist.push({
+      id: 'ai-habit-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4),
+      group: item.group || 'environment',
+      title: item.title,
+      desc: item.desc,
+      done: false
+    });
+  });
+
+  safeStorageSet(STORAGE_KEYS.CHECKLIST, appState.checklist);
+  renderChecklistView();
+  closeChecklistModal();
+  showToast('✓ 6 tailored habits added to your checklist!', '🌱');
+}
+
+function generateFallbackChecklistItems() {
+  return [
+    { group: 'notifications', title: 'Silence non-human notifications', desc: 'Turn off all social media likes, comments, and algorithm badges.' },
+    { group: 'notifications', title: 'Schedule automated DND', desc: 'Activate Do Not Disturb from 9:30 PM until 8:00 AM daily.' },
+    { group: 'notifications', title: 'Enable Grayscale Mode', desc: 'Make bright screen icons visually dull and unstimulating.' },
+    { group: 'environment', title: 'Charging dock outside bedroom', desc: 'Leave phone to charge in the kitchen or hallway overnight.' },
+    { group: 'environment', title: 'Phone sanctuary zones', desc: 'Designate the dining table and bedside table as phone-free zones.' },
+    { group: 'environment', title: 'Out of reach during focus', desc: 'Keep phone in your backpack or coat during deep work blocks.' }
+  ];
+}
+
+// ----------------------------------------------------------------------------
+// INITIALIZE ALL AI SUITE LISTENERS IN DOMContentLoaded
+// ----------------------------------------------------------------------------
+function initAiSuite() {
+  initScanFeature();
+  initChatFeature();
+  initUrgeFeature();
+  initSetupFeature();
+  initChecklistAiFeature();
+}
+
+// Global window exposure for inline onclick handlers
+window.addMinutes = addMinutes;
+window.setMinutes = setMinutes;
+window.saveGoals = saveGoals;
+window.toggleDetoxWindow = toggleDetoxWindow;
+window.fetchCoachPlan = fetchCoachPlan;
+window.toggleChecklistItem = toggleChecklistItem;
+window.addCustomHabit = addCustomHabit;
+window.sendChatPrompt = sendChatPrompt;
+window.submitChatMessage = submitChatMessage;
+window.submitSetupLimits = submitSetupLimits;
+window.updateScanApp = updateScanApp;
+window.removeScanRow = removeScanRow;
+
 function showToast(message, icon = '✨') {
   const toast = document.getElementById('toastNotification');
   const msgEl = document.getElementById('toastMessage');
@@ -1318,4 +2111,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderGoalsView();
   renderChecklistView();
   if (appState.coachPlan) renderCoachPlan(appState.coachPlan);
+
+  // Initialize Gemini AI Suite
+  initAiSuite();
 });
